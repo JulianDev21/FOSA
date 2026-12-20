@@ -313,6 +313,22 @@ button:focus-visible,select:focus-visible{outline:3px solid #9ef9fc;outline-offs
 #play.pad #goal{font-size:16px}
 }
 @media(orientation:landscape){.dest{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0}.postcard{width:100%}}
+
+#padBadge:not(:empty){font:12px Barlow;letter-spacing:.09em;color:#adffff;border:1px solid #88f0ff88;padding:6px 10px;background:#051e25cc;text-transform:uppercase}
+#padBadge:not(:empty):before{content:'● ';color:#62fdbc}
+.padFocus :is(button,select,input):focus{outline:3px solid var(--ice);outline-offset:-3px;filter:brightness(1.22)}
+.padPanel{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;border:var(--line);background:#08131bec;padding:16px}
+.padParts{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:12px}
+.padParts label{font-size:15px;color:var(--ice)}
+.padParts .level{height:6px;background:#55616b;margin:6px 0 12px}
+.level i{display:block;background:#7effd4;width:100%;height:100%;transform:scaleX(0);transform-origin:0 50%}
+.padParts .circle{display:grid;place-items:center;margin:0 auto 8px;width:clamp(50px,12vh,90px);aspect-ratio:1;border-radius:100%;border:1px solid #9be0fbaa;background:linear-gradient(#456270,#456270) center/100% 1px no-repeat,linear-gradient(#456270,#456270) center/1px 100% no-repeat,#0e2230}
+.circle i{display:block;width:25%;aspect-ratio:1;background:var(--ice);border-radius:100%;box-shadow:0 0 10px #8fefeb66}
+.padButtons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.padButtons span{font:16px Barlow;display:grid;place-items:center;min-height:26px;background:#172834;border:var(--line);color:#cfebf2}
+.padButtons .active{color:#061821;background:#89fff4}
+@media(max-width:580px){.padPanel{grid-template-columns:1fr;padding:12px}#padBadge:not(:empty){font-size:10px;padding:5px}.home header,.brand,.home header .row{gap:5px}.brand{letter-spacing:.09em}}
+@media(max-height:480px) and (orientation:landscape){.padPanel{padding:9px 12px}.padParts .circle{margin-bottom:4px}.padParts .level{margin-bottom:5px}}
 </style>
 
 </head>
@@ -4053,7 +4069,7 @@ function entrySound(e){
 }
 function unlock(){audio();sfx('click')}
 function resetInput(){
- padOwner=false;
+ padOwner=false;padRun=false;
  keys={};pointers={};joy={x:0,y:0};firing=false;$('#stick div').style.transform='';$('#stick').style.cssText='';
  if(document.pointerLockElement)document.exitPointerLock?.()
 }
@@ -4066,7 +4082,7 @@ function home(){
  if(net)closeNet();
  
  let best=read('best',0);
- screen('home','<div class="home"><header><div class="brand">'+icon('mark')+' FOSA &nbsp; // &nbsp; 4.0</div><div class="row"><button class="icon" data-id="audio" aria-label="Sonido">'+icon(options.sound?'audio':'mute')+'</button></div></header><article><h1>FOSA</h1><div class="tag">ESCAPE DE LA COLMENA</div><div class="opts">'+
+ screen('home','<div class="home"><header><div class="brand">'+icon('mark')+' FOSA &nbsp; // &nbsp; 4.1</div><div class="row"><span id="padBadge" role="status"></span><button class="icon" data-id="audio" aria-label="Sonido">'+icon(options.sound?'audio':'mute')+'</button></div></header><article><h1>FOSA</h1><div class="tag">ESCAPE DE LA COLMENA</div><div class="opts">'+
  (runSave?button('continue',icon('start')+'Continuar · '+placeName(runSave)+icon('go'),'primary'):'')+
  button('new',icon(runSave?'reload':'start')+'Nueva partida'+icon('go'),runSave?'':'primary')+button('maps',icon('mark')+'Mapas y modos'+icon('go'),'worldBtn')+button('multi',icon('switch')+'Cooperativo y TV'+icon('go'),'multi')+button('guide',icon('help')+'Cómo jugar')+button('settings',icon('options')+'Ajustes')+
  '</div></article><footer class="micro"><span><b class="status"></b> '+(best?'Récord · '+best+' bajas':'Contención fallida')+'</span><span>B30 &nbsp; / &nbsp; Superficie</span></footer>'+
@@ -4120,7 +4136,7 @@ function importCode(confirm){
 function settings(){
  let entries=[['sound','Sonido'],['assist','Ayuda de puntería'],['auto','Disparo automático'],['motion','Movimiento de cámara']];
  screen('settings',panel('Sistema / Preferencias','Ajustes','<div class="grid">'+entries.map(([k,n])=>'<div class="entry">'+n+button(k,options[k]?'Sí':'No',options[k]?'ice':'')+'</div>').join('')+
- '<label class="entry">Sensibilidad <input id="sens" type="range" min="0.4" max="2.5" step=".1" value="'+options.sens+'"></label><label class="entry">Resolución<select id="quality">'+[[.62,'Ahorro'],[.8,'Equilibrada'],[1,'Alta']].map(([v,n])=>'<option value="'+v+'" '+(v===options.quality?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+(back==='home'?button('transfer','Trasladar partida '+icon('switch')):'')+button('back',icon('back')+' Volver'),true))
+ '<label class="entry">Sensibilidad <input id="sens" type="range" min="0.4" max="2.5" step=".1" value="'+options.sens+'"></label><label class="entry">Resolución<select id="quality">'+[[.62,'Ahorro'],[.8,'Equilibrada'],[1,'Alta']].map(([v,n])=>'<option value="'+v+'" '+(v===options.quality?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+button('testPad','Probar mando PS5 / PS4 '+icon('go'),'ice')+(back==='home'?button('transfer','Trasladar partida '+icon('switch')):'')+button('back',icon('back')+' Volver'),true))
 }
 function help(){
  screen('guide',panel('Manual de campo / 01','Cómo jugar',
@@ -4128,7 +4144,7 @@ function help(){
  '<div class="grid"><div class="strip"><small class="ice">Táctil</small><p>Mueve el pulgar izquierdo para caminar y súbelo un poco más para correr. Desliza el derecho para mirar. Mantén la mira sobre un enemigo para disparar en modo automático. También puedes arrastrar desde el botón de disparo. Toca la munición para cambiar de arma.</p></div>'+
  '<div class="strip"><small class="ice">Teclado y ratón</small><p>WASD para caminar, ratón o flechas para mirar. Clic o espacio para disparar. R recarga, Q cambia de arma y 1–5 seleccionan. Mayús + W corre, C da un impulso y Esc pausa.</p></div>'+
  '<div class="strip"><p>'+icon('pulse')+' <b>E · Pulso</b> daña y paraliza a los enemigos cercanos. '+icon('heal')+' <b>F · Botiquín</b> recupera salud. Recoge cajas caminando sobre ellas. La pistola siempre tiene reserva.</p></div></div>'+
- '<div class="strip"><small>DualShock 4 · Bluetooth</small><p>Conecta el mando en los ajustes del dispositivo y pulsa un botón. Izquierda mueve, al máximo corre. Derecha apunta. R2 dispara, L2 afina la mira, ✕ impulsa, ○ cura, □ recarga y △ cambia de arma. L1 y R1 activan habilidades. Cruceta arriba o R3 lanza el pulso. Options pausa. En el menú usa la cruceta y ✕.</p></div><div class="strip"><p>Z y X activan las dos habilidades. Pausa para leerlas y consultar las pistas. En la superficie sigue el oro para fabricar la reliquia.</p></div><small>Guardado al entrar a cada piso. El progreso permanece en este navegador.</small>'+button('back',icon('back')+' Volver'),true))
+ '<div class="strip"><small>PS5 DualSense / PS4 DualShock · Bluetooth</small><p>Conecta el mando por Bluetooth y pulsa un botón. Usa Ajustes → Probar mando para comprobarlo. Izquierda mueve, al máximo corre. Derecha apunta. R2 dispara, L2 afina la mira, ✕ impulsa, ○ cura, □ recarga y △ cambia de arma. L1 y R1 activan habilidades. Cruceta arriba o R3 lanza el pulso. Options pausa. En el menú usa la cruceta y ✕.</p></div><div class="strip"><p>Z y X activan las dos habilidades. Pausa para leerlas y consultar las pistas. En la superficie sigue el oro para fabricar la reliquia.</p></div><small>Guardado al entrar a cada piso. El progreso permanece en este navegador.</small>'+button('back',icon('back')+' Volver'),true))
 }
 function pause(){
  if(net)return pauseTeam();
@@ -4187,6 +4203,7 @@ function buy(i){
  shop()
 }
 menu.addEventListener('change',e=>{let t=e.target;if(t.id==='destination')$('#ruleBox').hidden=t.value==='-1';else if(t.id==='difficulty')difficulty=t.selectedIndex;else if(['quality','sens'].includes(t.id)){options[t.id]=+t.value;store('opt',options)}});
+menu.addEventListener('pointerdown',()=>menu.classList.remove('padFocus'));
 menu.onclick=e=>{
  let el=e.target.closest('button');if(!el||el.disabled)return;let id=el.dataset.id;unlock();
  if((net||id==='multi')&&netClick(id))return;
@@ -4197,6 +4214,7 @@ menu.onclick=e=>{
  if(id==='waves'||id==='easter'){chosenMode=+(id==='easter');mapMenu()}
  if(id==='selectMap'){travel={map:chosenMap,ritual:!!chosenMode};choose()}
  if(id==='retryMap'&&freeCheckpoint){S=copy(freeCheckpoint);startFloor()}
+ if(id==='testPad')padTest();
  if(id==='transfer')transfer();
  if(id==='prefs')settings();
  if(id==='copy')copyCode();
@@ -4694,7 +4712,7 @@ function action(k){if(net&&net.client)return sendAction(k);if(net&&k!=='pause'&&
 for(let k of ['pause','fire','reload'])$('#'+k).innerHTML=icon(k);
 $('#hit').innerHTML='×';
 play.addEventListener('pointerdown',e=>{
- if(mode!=='play')return;if(padOwner){joy={x:0,y:0};firing=false;padOwner=false}e.preventDefault();
+ if(mode!=='play')return;if(padOwner){joy={x:0,y:0};firing=false;padOwner=false;padRun=false}e.preventDefault();
  if(net?.tv&&!net.client){if(e.target.closest("#pause"))pause();return;}
  if(e.pointerType==='touch'&&!touch){touch=true;play.classList.add('touch')}
  let a=e.target.closest('button')?.dataset.act;
@@ -4725,10 +4743,11 @@ for(let ev of ['pointerup','pointercancel','lostpointercapture'])document.addEve
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)pause()});
 document.addEventListener('keydown',e=>{
+ if(mode==='padTest'&&e.code==='Escape'){settings();return}
  if(mode==='pause'&&!net&&e.code==='Escape'&&!e.repeat){resume();return}
  if(mode!=='play')return;
  if(e.metaKey||e.ctrlKey||e.altKey)return;
- if(padOwner){joy={x:0,y:0};firing=false;padOwner=false}keys[e.code]=true;e.preventDefault();if(e.repeat)return;
+ if(padOwner){joy={x:0,y:0};firing=false;padOwner=false;padRun=false}keys[e.code]=true;e.preventDefault();if(e.repeat)return;
  let a={Escape:'pause',KeyP:'pause',KeyR:'reload',KeyQ:'switch',KeyE:'pulse',KeyF:'heal',Spacebar:'dash',KeyC:'dash',KeyZ:'skill0',KeyX:'skill1'}[e.code];
  if(a)action(a);if(/^Digit[1-5]$/.test(e.code)){if(net?.client)sendAction(e.code);else switchTo(+e.code[5]-1)}
 });
@@ -4917,30 +4936,83 @@ function mapArt(i){
  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 170"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient></defs><path fill="url(#g)" d="M0 0h270v170H0z"/><circle cx="184" cy="67" r="38" fill="#ffe7ac" opacity=".9"/><g fill="none" stroke="#121924">'+shapes[i]+'</g><path fill="#121924" d="M0 144l30 7 23-18 24 16 22 14 61-7 43-6 27-10 40 6v24H0z"/></svg>';
  return 'data:image/svg+xml;base64,'+btoa(s)
 }
-// Controles estándar del DualShock 4 por Gamepad API.
-let padIndex=-1,padState=[],padWake=false,padRepeat=0,padOwner=false;
-function stickAxis(v){return Math.sign(v||0)*Math.max(0,Math.abs(v||0)-.14)/.86}
+// DualSense, DualShock y mandos con distribución estándar de la Gamepad API.
+let padIndex=-1,padState=[],padWake=false,padRepeat=0,padOwner=false,padName='',padId='',padStatus='',padRun=false;
+const padLabels=['✕','○','□','△','L1','R1','L2','R2','Crear','Options','L3','R3','↑','↓','←','→'];
+function padProfile(p){
+ const id=p.id||'';
+ if(/dualsense|playstation\s*5|\bps5\b|054c.*(?:0ce6|0df2)/i.test(id))return 'DualSense · PS5';
+ if(/dualshock|playstation\s*4|\bps4\b|054c.*(?:05c4|09cc)/i.test(id))return 'DualShock 4 · PS4';
+ return 'Mando estándar'
+}
+function padValue(b){
+ if(!b)return 0;
+ return clamp(typeof b==='number'?b:Number(b.value)||(b.pressed?1:0),0,1)
+}
+function stickAxis(v){let dead=.14;return Math.sign(v||0)*clamp((Math.abs(v||0)-dead)/(1-dead),0,1)}
+function padTest(){
+ screen('padTest',panel('Ajustes / Bluetooth','Prueba del mando',
+ '<div class="entry"><strong id="padTitle" class="ice" role="status">Pulsa un botón del mando</strong><small id="padLink"></small></div>'+
+ '<div class="padPanel"><div class="padParts">'+[0,1].map(i=>'<div><label>'+(i?'R2 · Disparo':'L2 · Precisión')+'</label><div class="level"><i id="trigger'+i+'"></i></div><div class="circle"><i id="lever'+i+'"></i></div><small>'+(i?'Mira':'Movimiento')+'</small></div>').join('')+'</div>'+
+ '<div class="padButtons">'+padLabels.map((n,i)=>'<span id="btn'+i+'">'+n+'</span>').join('')+'</div></div>'+
+ '<p>Mueve las palancas y aprieta los gatillos. Cada botón recibido se ilumina. Para volver usa Options.</p>'+button('prefs',icon('back')+' Volver'),true))
+}
+function updateTest(p){
+ let title=p?padName:padStatus||'Pulsa un botón del mando';
+ let tag=$('#padTitle');if(tag.textContent!==title)tag.textContent=title;
+ let desc=p?'Conectado · J'+(p.index+1):'Sin señal';
+ let link=$('#padLink');if(link.textContent!==desc)link.textContent=desc;
+ for(let i=0;i<2;i++){
+ let a=p?.axes;
+ $('#lever'+i).style.transform='translate('+Math.round(stickAxis(a?.[2*i])*135)+'%,'+Math.round(stickAxis(a?.[2*i+1])*135)+'%)';
+ $('#trigger'+i).style.transform='scaleX('+padValue(p?.buttons[i+6])+')'
+ }
+ for(let i=0;i<16;i++)$('#btn'+i).classList.toggle('active',padValue(p?.buttons[i])>.16)
+}
+function usePad(p){
+ padId=p?.id||'';padIndex=p?.index??-1;padName=p?padProfile(p):'';
+ padState=[];padWake=false;padRepeat=0;padRun=false;
+}
+function choosePad(){
+ let pads=[];
+ try{
+ padStatus=navigator.getGamepads?'':'Abre el juego en HTTPS con un navegador compatible';
+ pads=Array.from(navigator.getGamepads?.()||[]).filter(q=>q?.connected&&q.axes?.length>=4&&q.buttons?.length>=12)
+ }catch{padStatus='El navegador no permite acceder al mando'}
+ let current=pads.find(q=>q.index===padIndex&&(q.id||'')===padId);
+ if(!current&&padIndex>=0){
+ let active=padOwner;usePad(null);
+ if(active){resetInput();if(mode==='play')pause()}
+ }
+ // La primera pulsación elige el dispositivo. No cambiar de jugador en combate.
+ if(!current||mode!=='play'&&!padState.some(Boolean)){
+ let next=pads.find(q=>q!==current&&Array.from(q.buttons).some(b=>padValue(b)>.6));
+ current=next||current||pads.find(q=>padProfile(q).includes('PS5'))||pads[0];
+ if(current&&(current.index!==padIndex||(current.id||'')!==padId))usePad(current)
+ }
+ if(mode==='padTest')updateTest(current);
+ if(mode==='home'){
+ let badge=$('#padBadge');
+ if(badge&&badge.textContent!==padName)badge.textContent=padName
+ }
+ return current
+}
 function selectByPad(step){
  let all=[...menu.querySelectorAll('button:not(:disabled),select,input')].filter(b=>b.getClientRects().length);
  let current=all.indexOf(document.activeElement),el=all[current<0?0:mod(current+step,all.length)];
- if(el){el.focus();el.scrollIntoView({block:'nearest'})}
+ if(el){menu.classList.add('padFocus');el.focus();el.scrollIntoView({block:'nearest'})}
 }
 function padTick(t){
- let pads;try{pads=navigator.getGamepads?.()}catch{return}
- let p=pads&&Array.from(pads).find(q=>q?.connected&&q.axes.length>=4&&q.buttons.length>=12);
- if(!p){
- if(padIndex>=0){
- padIndex=-1;padState=[];padWake=false;
- if(padOwner){padOwner=false;resetInput();if(mode==='play')pause()}
- }
- return
- }
- padIndex=p.index;
- let held=Array.from(p.buttons,b=>b.pressed||b.value>.41),press=i=>held[i]&&!padState[i];
+ let p=choosePad();if(!p||document.hidden)return;
+ let held=Array.from(p.buttons,(b,i)=>padValue(b)>((i===6||i===7)?(padState[i] ? .14 : .28):.41)),press=i=>held[i]&&!padState[i];
  let [x,y,rx,ry]=Array.from(p.axes,stickAxis);
+ if(mode==='padTest'){if(press(9))settings();padState=held;return}
  if(!padWake&&(held.some(Boolean)||Math.abs(x)+Math.abs(y)>.1)){padWake=true;audio()}
  if(mode!=='play'){
  let el=document.activeElement;
+ if(!menu.contains(el)&&mode==='home'&&(press(0)||press(13))){
+ el=menu.querySelector('.opts button');if(el){menu.classList.add('padFocus');el.focus();padState=held;padRepeat=t+255;return}
+ }
  let dir=held[12]||y<-.6?-1:held[13]||y>.6?1:0,lateral=held[14]||x<-.6?-1:held[15]||x>.6?1:0;
  if(!dir&&!lateral)padRepeat=0;
  if((dir||lateral)&&t>=padRepeat){
@@ -4962,8 +5034,9 @@ function padTick(t){
  let dt=clamp((t-last)/1000,0,.06);
  if(Math.abs(x)+Math.abs(y)+Math.abs(rx)+Math.abs(ry)>0||held.some(Boolean))padOwner=true;
  if(padOwner){
- joy={x,y,run:y<-.91||held[10]&&y<-.4};
- let slow=held[6]?.44:1;
+ padRun=y<-(padRun ? .73 : .9)||held[10]&&y<-.46;
+ joy={x,y,run:padRun};
+ let slow=1-.56*padValue(p.buttons[6]);
  S.yaw+=rx*dt*3.16*options.sens*slow;S.pitch=clamp(S.pitch-ry*dt*2.11*options.sens*slow,-.96,.96);
  firing=!!held[7];if(press(7))net?.client?sendAction('fire'):shoot();
  for(let [i,k] of [[0,'dash'],[1,'heal'],[2,'reload'],[3,'switch'],[4,'skill0'],[5,'skill1'],[11,'pulse'],[12,'pulse'],[9,'pause']])if(press(i))action(k)
@@ -4976,7 +5049,7 @@ home();requestAnimationFrame(tick);
 
 </script><script>
 'use strict';
-// FOSA 4.0. El anfitrión simula el mundo. Los clientes envían controles y reciben estados.
+// FOSA 4.1. El anfitrión simula el mundo. Los clientes envían controles y reciben estados.
 const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',randCode=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>alphabet[x%alphabet.length]).join('');
 const cleanCode=s=>s.toUpperCase().replace(/[\s-]/g,'').slice(0,8);
 const roleOptions=i=>roles.map((r,n)=>'<option value="'+n+'" '+(i===n?'selected':'')+'>'+r[0]+' · '+r[1]+'</option>').join('');
@@ -5001,7 +5074,7 @@ async function stayAwake(){
 }
 function lobbyPage(){
  newSession(false);
- screen('hub',panel('FOSA 4.0 / Multijugador','Jugar en equipo',
+ screen('hub',panel('FOSA 4.1 / Multijugador','Jugar en equipo',
  '<div class="netmodes">'+
  button('coop','<div><h3>Dos celulares</h3><small>Crea la sala y juega en tu propia pantalla.</small></div>'+icon('go'))+
  button('TV','<div><h3>Televisor</h3><small>Abre aquí la partida. Conecta uno o dos mandos.</small></div>'+icon('go'))+
@@ -5132,7 +5205,7 @@ function bindChannel(c){
  }catch{return}
  if(m.t==='hello'&&(![1,2].includes(m.size)||![0,1].includes(m.slot)||m.slot>=m.size||![0,1,2].includes(m.role)||typeof m.tv!=='boolean'))return;
  if(['load','frame','shop','over'].includes(m.t)&&(!Array.isArray(m.players)||m.players.length!==a.size||m.players.some(h=>!h||!roles[h.role]||!guns[h.wp]||!Number.isInteger(h.level)||h.level<0||h.level>30||!Array.isArray(h.owned)||!Array.isArray(h.mag)||!Array.isArray(h.res))))return;
- if(m.t==='full')return failure('Sala completa o versión distinta. Comprueba que todos tengan FOSA 4.0.');
+ if(m.t==='full')return failure('Sala completa o versión distinta. Comprueba que todos tengan FOSA 4.1.');
  if(m.t==='hello'){
  c.alive=true;clearTimeout(a.timeout);a.local=c.slot=m.slot;a.tv=a.pad=m.tv;a.size=m.size;a.role=m.role;
  try{sessionStorage.setItem('fosa3-'+a.code,m.ticket)}catch{}
